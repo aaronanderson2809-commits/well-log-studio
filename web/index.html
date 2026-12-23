@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Well Log Studio — ADWL</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/icon-192.png" />
+  <meta name="theme-color" content="#ea580c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #111a2e;
+      --panel: #162238;
+      --border: #26354f;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #0ea5e9;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --input-bg: #0b1220;
+      --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --panel: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #0369a1;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --input-bg: #f8fafc;
+      --card-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.10), transparent 45%),
+                  radial-gradient(circle at 80% 90%, rgba(30, 58, 138, 0.22), transparent 55%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.2s, color 0.2s;
+    }
+    [data-theme="light"] body {
+      background: radial-gradient(circle at 18% 12%, rgba(234, 88, 12, 0.12), transparent 45%),
+                  radial-gradient(circle at 82% 85%, rgba(245, 158, 11, 0.10), transparent 50%),
+                  var(--bg);
+    }
+    #autumnBg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    body > *:not(#autumnBg) {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* NAVBAR */
+    nav.topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .nav-btn:hover { color: var(--text); background: rgba(56, 189, 248, 0.1); }
+    .nav-btn.active {
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .theme-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* PAGES */
+    .page { display: none; flex: 1; }
+    .page.active { display: block; }
+
+    /* LANDING PAGE */
+    .hero {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 48px 24px 36px;
+    }
+    .hero-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px;
+      box-shadow: var(--card-shadow);
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hero h2 { font-size: 30px; line-height: 1.2; margin: 0 0 12px; }
+    .hero p { color: var(--muted); font-size: 14.5px; line-height: 1.6; margin: 0 0 22px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .stat-mini {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .stat-mini strong { display: block; font-size: 22px; color: var(--accent); margin-bottom: 4px; }
+    .stat-mini span { font-size: 12px; color: var(--muted); }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .feature-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--card-shadow);
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .feature-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .feature-card h3 { margin: 0 0 8px; font-size: 15px; color: var(--text); }
+    .feature-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    /* WORKSPACE LAYOUT */
+    .workspace {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+      padding: 20px 24px;
+    }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: var(--card-shadow);
+    }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: fit-content;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 9px 11px;
+      font-size: 13.5px;
+    }
+    textarea { resize: vertical; min-height: 66px; font-family: monospace; font-size: 12.5px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
+    .dropzone strong { color: var(--text); display: block; margin-bottom: 4px; }
+
+    .file-card {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--success);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .file-card.active { display: flex; }
+    .file-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 7px;
+      background: #166534;
+      color: #dcfce7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .file-info { flex: 1; min-width: 0; }
+    .file-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-meta { font-size: 11px; color: var(--success); margin-top: 2px; }
+    .file-remove {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .file-remove:hover { color: var(--danger); }
+
+    button.btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    button.btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #082f49; }
+    [data-theme="light"] .btn-primary { color: #ffffff; }
+    .btn-secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .btn-success { background: var(--success); color: #ffffff; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; padding: 8px 13px; border-radius: 8px; font-weight: 600; font-size: 13px; border: none; cursor: pointer; }
+    .btn-danger { background: var(--danger); color: #ffffff; padding: 8px 12px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
+
+    .preview-area { display: flex; flex-direction: column; gap: 12px; min-height: 75vh; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .status-text { font-size: 12.5px; color: var(--muted); }
+    .action-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .subtabs { display: flex; gap: 6px; }
+    .subtab {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .subtab.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
+    [data-theme="light"] .subtab.active { color: #fff; }
+
+    .img-wrap {
+      flex: 1;
+      background: #ffffff;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      min-height: 62vh;
+    }
+    .img-wrap img { max-width: 100%; height: auto; display: block; }
+    .placeholder { color: #64748b; text-align: center; font-size: 14px; }
+    .error-box {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+    [data-theme="light"] .error-box { color: #991b1b; }
+
+    /* INTERACTIVE CANVAS */
+    .interactive-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      color: #0f172a;
+    }
+    .interactive-wrap.active { display: flex; }
+    .canvas-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #334155;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    #ivCanvas {
+      width: 100%;
+      height: 540px;
+      border: 1px solid #cbd5e1;
+      cursor: crosshair;
+      display: block;
+    }
+
+    /* TABLES & KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .kpi-card span { font-size: 12px; color: var(--muted); display: block; }
+    .kpi-card strong { font-size: 20px; color: var(--accent); margin-top: 4px; display: block; }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    table.data-table th, table.data-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: left;
+    }
+    table.data-table th { color: var(--muted); font-weight: 700; font-size: 12px; }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .formula-card {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .formula-card h4 { margin: 0 0 6px; color: var(--accent); font-size: 14px; }
+    .formula-card code {
+      display: block;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin: 6px 0;
+    }
+
+    @media (max-width: 960px) {
+      .hero-box, .workspace { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="autumnBg"></canvas>
+  <nav class="topbar">
+    <div class="brand" onclick="goPage('home')">
+      <img src="/icon-192.png" alt="Logo" style="width:32px;height:32px;border-radius:8px;object-fit:cover;" />
+      <span>Well Log Studio</span>
+    </div>
+    <div class="nav-links">
+      <button class="nav-btn active" data-page="home" onclick="goPage('home')">Beranda</button>
+      <button class="nav-btn" data-page="generator" onclick="goPage('generator')">Generator &amp; Viewer</button>
+      <button class="nav-btn" data-page="analysis" onclick="goPage('analysis')">Analisis &amp; Ringkasan</button>
+      <button class="nav-btn" data-page="correlate" onclick="goPage('correlate')">Korelasi Multi-Sumur</button>
+      <button class="nav-btn" data-page="guide" onclick="goPage('guide')">Interpretasi &amp; Pembahasan</button>
+    </div>
+    <button class="theme-btn" id="themeToggle">Mode Terang</button>
+  </nav>
+
+  <!-- 1. LANDING PAGE -->
+  <section id="page-home" class="page active">
+    <div class="hero">
+      <div class="hero-box">
+        <div>
+          <span class="hero-tag">ADWL Petrofisika &amp; Well Log Suite</span>
+          <h2>Visualisasi, Analisis Petrofisika, &amp; Laporan Well Log dalam Satu Tempat</h2>
+          <p>
+            Upload file Excel (<code>.xlsx/.xls</code>), CSV, atau LAS untuk membuat grafik log komposit hingga 9 gaya tampilan,
+            inspeksi kurva secara interaktif (zoom &amp; hover), hitung ringkasan <em>Net Pay</em> per zona, korelasi multi-sumur,
+            hingga export laporan <strong>PDF</strong> &amp; <strong>Excel</strong>.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="goPage('generator')">Mulai Analisis Sumur</button>
+            <button class="btn btn-secondary" onclick="goPage('generator'); setTimeout(()=>document.getElementById('sampleBtn').click(), 80);">Uji Data Bawaan</button>
+            <button class="btn btn-secondary" onclick="goPage('guide')">Lihat Interpretasi &amp; Pembahasan</button>
+            <button class="btn btn-success" id="installAppBtn" style="display:none;">Install App (HP / Desktop)</button>
+          </div>
+          <div id="mobileAccessNote" style="margin-top:12px; font-size:12.5px; color:var(--muted);"></div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-mini">
+            <strong>9 Gaya</strong>
+            <span>Classic, Full, Triple, Quad, CPI, PET, Geomech, Quick Look, Non-Track</span>
+          </div>
+          <div class="stat-mini">
+            <strong>Interaktif</strong>
+            <span>Zoom, geser kedalaman, &amp; tooltip nilai kurva real-time</span>
+          </div>
+          <div class="stat-mini">
+            <strong>PDF &amp; XLSX</strong>
+            <span>Export laporan PDF siap kumpul &amp; Excel hasil petrofisika</span>
+          </div>
+          <div class="stat-mini">
+            <strong>20 km+</strong>
+            <span>Skala tinggi gambar otomatis menyesuaikan panjang sumur</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card" onclick="goPage('generator')">
+          <h3>1. Generator &amp; Viewer Interaktif</h3>
+          <p>Render grafik PNG resolusi tinggi dalam 9 gaya tampilan + kolom Lithology, atau eksplorasi kurva dengan zoom &amp; hover.</p>
+        </div>
+        <div class="feature-card" onclick="goPage('analysis')">
+          <h3>2. Analisis &amp; Ringkasan Zona</h3>
+          <p>Tabel Gross/Net Pay, N/G ratio, rata-rata Vshale, PHIE, Sw per zona, dan proporsi litologi otomatis.</p>
+        </div>
+        <div class="feature-card" onclick="goPage('correlate')">
+          <h3>3. Korelasi Multi-Sumur</h3>
+          <p>Bandingkan 2 hingga 3 sumur berdampingan pada kurva pilihan (GR, RT, RHOB, NPHI, VSH, PHIE, SW) + Lithology.</p>
+        </div>
+        <div class="feature-card" onclick="goPage('guide')">
+          <h3>4. Interpretasi &amp; Pembahasan</h3>
+          <p>Pembahasan 70% paragraf &amp; 30% poin berbasis data Excel, gambar well-log display, serta persamaan OMML &amp; penjelasan simbol.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. GENERATOR & INTERACTIVE VIEWER -->
+  <section id="page-generator" class="page">
+    <div class="workspace">
+      <div class="card sidebar">
+        <div class="field">
+          <label>1. Upload Data Sumur (Excel / CSV / LAS)</label>
+          <div class="dropzone" id="mainDrop">
+            <strong>Klik atau tarik file ke sini</strong>
+            <span>Mendukung .xlsx, .xls, .csv, .las</span>
+            <input type="file" id="mainFile" accept=".xlsx,.xls,.csv,.las" hidden />
+          </div>
+          <div class="file-card" id="mainCard">
+            <div class="file-icon" id="mainIcon">XLSX</div>
+            <div class="file-info">
+              <div class="file-name" id="mainFileName"></div>
+              <div class="file-meta" id="mainFileMeta"></div>
+            </div>
+            <button type="button" class="file-remove" id="mainRemove" title="Hapus file">&times;</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>2. Data Core (Opsional, jika terpisah)</label>
+          <div class="dropzone" id="coreDrop" style="padding:10px;">
+            <strong>Opsional: upload file core (.xlsx / .csv)</strong>
+            <input type="file" id="coreFile" accept=".xlsx,.xls,.csv" hidden />
+          </div>
+          <div class="file-card" id="coreCard">
+            <div class="file-icon" id="coreIcon">XLSX</div>
+            <div class="file-info">
+              <div class="file-name" id="coreFileName"></div>
+              <div class="file-meta" id="coreFileMeta"></div>
+            </div>
+            <button type="button" class="file-remove" id="coreRemove" title="Hapus file">&times;</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Judul / Nama Sumur</label>
+          <input type="text" id="wellName" value="Sumur 15/9-19 A" />
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Gaya Tampilan</label>
+            <select id="layout">
+              <option value="classic">Classic 5-Track (Gaya Tulageak 1)</option>
+              <option value="full">Full 10-Track (Petrofisika Lengkap)</option>
+              <option value="triple">Triple Combo 3-Track (Ringkas)</option>
+              <option value="quad">Quad Combo 4-Track (+ Sonic)</option>
+              <option value="cpi">CPI (Computer Processed Interpretation)</option>
+              <option value="lithopet">Lithology / PET Plot (Crossover)</option>
+              <option value="geomech">Geomechanics / Drilling Log</option>
+              <option value="quicklook">Quick Look / Pay Summary</option>
+              <option value="nontrack">Plot Non-Track (Crossplot &amp; Statistik)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Satuan Kedalaman</label>
+            <select id="depthUnit">
+              <option value="m">Meter (m)</option>
+              <option value="ft">Feet (ft)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Depth Min (opsional)</label>
+            <input type="number" id="depthMin" placeholder="Otomatis" step="any" />
+          </div>
+          <div class="field">
+            <label>Depth Max (opsional)</label>
+            <input type="number" id="depthMax" placeholder="Otomatis" step="any" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Zona / Formasi (Nama, Top, Bottom — opsional)</label>
+          <textarea id="zonesText">Zona A, 3821.4, 3920.4
+Zona B, 3920.4, 4087.0</textarea>
+        </div>
+
+        <button class="btn btn-primary" id="genBtn">Generate Grafik PNG</button>
+        <button class="btn btn-secondary" id="sampleBtn">Uji Pakai Data Bawaan (Perhitungan_Well_Log.xlsx)</button>
+      </div>
+
+      <div class="card preview-area">
+        <div class="toolbar">
+          <div class="status-text" id="statusText">Belum ada grafik dibuat.</div>
+          <div class="action-group">
+            <div class="subtabs" id="viewModeTabs" style="display:none;">
+              <button class="subtab active" id="tabPngBtn" onclick="switchViewMode('png')">Gambar PNG</button>
+              <button class="subtab" id="tabIvBtn" onclick="switchViewMode('interactive')">Viewer Interaktif</button>
+            </div>
+            <a id="downloadLink" class="btn-success" style="display:none;" download="well_log_komposit.png">Download PNG</a>
+            <button id="exportPdfBtn" class="btn btn-secondary" style="display:none;">Export PDF</button>
+            <button id="exportXlsxBtn" class="btn btn-secondary" style="display:none;">Export Excel</button>
+            <button id="clearBtn" class="btn-danger" style="display:none;" title="Hilangkan gambar">&times;</button>
+          </div>
+        </div>
+
+        <div class="error-box" id="errorBox"></div>
+
+        <div class="img-wrap" id="imgWrap">
+          <div class="placeholder">Upload file Excel/CSV/LAS di sebelah kiri atau klik <strong>Uji Pakai Data Bawaan</strong>.</div>
+        </div>
+
+        <div class="interactive-wrap" id="interactiveWrap">
+          <div class="canvas-bar">
+            <span id="ivInfo">Scroll mouse untuk Zoom, klik &amp; seret untuk Geser kedalaman, arahkan kursor untuk lihat nilai.</span>
+            <button class="btn btn-secondary" style="padding:5px 10px; font-size:12px;" onclick="resetIvZoom()">Reset Zoom</button>
+          </div>
+          <canvas id="ivCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ANALISIS & RINGKASAN ZONA -->
+  <section id="page-analysis" class="page">
+    <div class="container">
+      <div class="toolbar" style="margin-bottom:16px;">
+        <div>
+          <h2 style="margin:0 0 4px;">Analisis &amp; Ringkasan Petrofisika</h2>
+          <span class="status-text" id="analysisSubtitle">Generate grafik terlebih dahulu di tab Generator untuk melihat ringkasan lengkap.</span>
+        </div>
+        <div class="action-group">
+          <button class="btn btn-primary" id="analysisPdfBtn" disabled>Download Laporan PDF</button>
+          <button class="btn btn-success" id="analysisXlsxBtn" disabled>Download Excel (.xlsx)</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid">
+        <div class="kpi-card"><span>Rentang Kedalaman</span><strong>-</strong></div>
+        <div class="kpi-card"><span>Gross / Net Pay</span><strong>-</strong></div>
+        <div class="kpi-card"><span>Rata-rata Vshale</span><strong>-</strong></div>
+        <div class="kpi-card"><span>Rata-rata PHIE</span><strong>-</strong></div>
+        <div class="kpi-card"><span>Rata-rata Sw</span><strong>-</strong></div>
+        <div class="kpi-card"><span>Litologi Dominan</span><strong>-</strong></div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <h3 style="margin:0 0 8px; font-size:15px;">Ringkasan Per Zona / Formasi</h3>
+        <div style="overflow:auto;">
+          <table class="data-table" id="zoneTable">
+            <thead>
+              <tr>
+                <th>Zona</th><th>Top</th><th>Bottom</th><th>Gross</th><th>Net Pay</th><th>N/G (%)</th><th>Avg GR</th><th>Avg Vsh</th><th>Avg PHIE</th><th>Avg Sw</th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="10" style="color:var(--muted);">Belum ada data dihitung.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px; font-size:15px;">Distribusi Litologi</h3>
+        <div style="overflow:auto;">
+          <table class="data-table" id="lithTable">
+            <thead><tr><th>Jenis Batuan (Litologi)</th><th>Jumlah Sampel</th><th>Persentase (%)</th></tr></thead>
+            <tbody><tr><td colspan="3" style="color:var(--muted);">Belum ada data dihitung.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. KORELASI MULTI-SUMUR -->
+  <section id="page-correlate" class="page">
+    <div class="container">
+      <div class="card" style="margin-bottom:18px;">
+        <h2 style="margin:0 0 6px; font-size:18px;">Korelasi Multi-Sumur</h2>
+        <p style="margin:0 0 16px; color:var(--muted); font-size:13px;">Bandingkan 2 hingga 3 sumur berdampingan pada satu kurva log + kolom Lithology.</p>
+        <div class="row2" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+          <div class="field">
+            <label>Sumur 1 (File Excel/CSV/LAS)</label>
+            <input type="file" id="corrFile1" accept=".xlsx,.xls,.csv,.las" />
+            <input type="text" id="corrName1" value="Sumur 1" />
+          </div>
+          <div class="field">
+            <label>Sumur 2 (File Excel/CSV/LAS)</label>
+            <input type="file" id="corrFile2" accept=".xlsx,.xls,.csv,.las" />
+            <input type="text" id="corrName2" value="Sumur 2" />
+          </div>
+          <div class="field">
+            <label>Sumur 3 (Opsional)</label>
+            <input type="file" id="corrFile3" accept=".xlsx,.xls,.csv,.las" />
+            <input type="text" id="corrName3" value="Sumur 3" />
+          </div>
+        </div>
+        <div class="row2" style="margin-top:12px; max-width:540px;">
+          <div class="field">
+            <label>Kurva Korelasi</label>
+            <select id="corrCurve">
+              <option value="GR">Gamma Ray (GR)</option>
+              <option value="RT">Deep Resistivity (RT)</option>
+              <option value="RHOB">Bulk Density (RHOB)</option>
+              <option value="NPHI">Neutron Porosity (NPHI)</option>
+              <option value="VSH">Vshale (VSH)</option>
+              <option value="PHIE">Porositas Efektif (PHIE)</option>
+              <option value="SW">Water Saturation (SW)</option>
+            </select>
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <button class="btn btn-primary" id="corrBtn">Generate Korelasi PNG</button>
+          </div>
+        </div>
+        <div class="error-box" id="corrError" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar" style="margin-bottom:10px;">
+          <span class="status-text" id="corrStatus">Belum ada grafik korelasi.</span>
+          <a id="corrDownload" class="btn-success" style="display:none;" download="korelasi_sumur.png">Download Korelasi PNG</a>
+        </div>
+        <div class="img-wrap" id="corrImgWrap">
+          <div class="placeholder">Pilih minimal 2 file sumur di atas lalu klik <strong>Generate Korelasi PNG</strong>.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. INTERPRETASI & PEMBAHASAN -->
+  <section id="page-guide" class="page">
+    <div class="container">
+      <div class="card" style="margin-bottom:18px;">
+        <div class="toolbar">
+          <div>
+            <h2 style="margin:0 0 4px; font-size:20px;">Interpretasi &amp; Pembahasan Data Well Log</h2>
+            <span class="status-text" id="interpSubtitle">Otomatis terhubung dengan data Excel &amp; Well-Log Display yang Anda generate.</span>
+          </div>
+          <div class="action-group">
+            <button class="btn btn-primary" onclick="goPage('generator'); setTimeout(()=>document.getElementById('sampleBtn').click(), 60);">Muat Contoh Data Bawaan</button>
+            <a class="btn btn-secondary" style="text-decoration:none;" href="/api/template/log" download="Template_Well_Log.xlsx">Template Excel</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAMBAR WELL-LOG DISPLAY + PENJELASAN VISUAL -->
+      <div class="card" style="margin-bottom:18px;">
+        <h3 style="margin:0 0 10px; font-size:16px;">1. Visualisasi Well-Log Display &amp; Keterkaitan dengan Data Excel</h3>
+        <div class="img-wrap" id="interpImgWrap" style="min-height:240px; margin-bottom:14px;">
+          <div class="placeholder">Belum ada grafik yang di-generate. Silakan upload file Excel di tab <strong>Generator &amp; Viewer</strong> atau klik <strong>Muat Contoh Data Bawaan</strong> di atas.</div>
+        </div>
+        <div id="interpVisualExplain" style="font-size:14px; line-height:1.7; color:var(--text);">
+          <p style="margin:0;">Setelah grafik di-generate, gambar well-log display resolusi tinggi beserta penjelasan tiap track (Gamma Ray, Resistivity, arsiran kuning/biru Neutron–Density, Vshale, Porositas Efektif, Water Saturation, Pay, dan Lithology) akan tampil otomatis di sini.</p>
+        </div>
+      </div>
+
+      <!-- PEMBAHASAN 70% PARAGRAF + 30% POIN -->
+      <div class="card" style="margin-bottom:18px;">
+        <h3 style="margin:0 0 10px; font-size:16px;">2. Pembahasan &amp; Interpretasi Petrofisika (70% Paragraf &amp; 30% Poin)</h3>
+        <div id="interpNarrative" style="font-size:14.2px; line-height:1.75; color:var(--text);">
+          <p style="margin:0; color:var(--muted);">Menunggu data sumur dari Excel untuk menyusun pembahasan naratif dan poin-poin temuan per zona.</p>
+        </div>
+      </div>
+
+      <!-- PERSAMAAN BENTUK OMML / MATHML & PENJELASAN SIMBOL -->
+      <div class="card">
+        <h3 style="margin:0 0 6px; font-size:16px;">3. Persamaan Petrofisika (Format OMML / Word Equation &amp; Penjelasan Simbol)</h3>
+        <p style="margin:0 0 14px; font-size:13.5px; color:var(--muted);">
+          Persamaan berikut digunakan langsung untuk menghitung kurva turunan dari data Excel Anda (<code>GR</code>, <code>RHOB</code>, <code>NPHI</code>, <code>RT</code>) yang kemudian ditampilkan pada Well-Log Display. Klik <strong>Salin OMML (Word)</strong> untuk menempelkan persamaan langsung ke Microsoft Word.
+        </p>
+
+        <div class="formula-grid" id="ommlGrid">
+          <div class="formula-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <h4 style="margin:0;">A. Indeks Gamma Ray &amp; Volume Serpih (Larionov)</h4>
+              <button class="btn btn-secondary" style="padding:4px 9px; font-size:11.5px;" onclick="copyOmml('igr', this)">Salin OMML (Word)</button>
+            </div>
+            <div style="margin:10px 0; padding:10px; background:var(--panel); border-radius:6px; border:1px solid var(--border); overflow-x:auto; font-size:15px;">
+              <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                <mrow>
+                  <msub><mi>I</mi><mi>GR</mi></msub>
+                  <mo>=</mo>
+                  <mfrac>
+                    <mrow><msub><mi>GR</mi><mi>log</mi></msub><mo>−</mo><msub><mi>GR</mi><mi>min</mi></msub></mrow>
+                    <mrow><msub><mi>GR</mi><mi>max</mi></msub><mo>−</mo><msub><mi>GR</mi><mi>min</mi></msub></mrow>
+                  </mfrac>
+                  <mspace width="1.2em"/>
+                  <mo>;</mo>
+                  <mspace width="1.2em"/>
+                  <msub><mi>V</mi><mi>sh</mi></msub>
+                  <mo>=</mo>
+                  <mn>0.083</mn>
+                  <mo>(</mo>
+                  <msup><mn>2</mn><mrow><mn>3.7</mn><mo>&#x22C5;</mo><msub><mi>I</mi><mi>GR</mi></msub></mrow></msup>
+                  <mo>−</mo><mn>1</mn>
+                  <mo>)</mo>
+                </mrow>
+              </math>
+            </div>
+            <ul style="margin:6px 0 0; padding-left:18px; font-size:12.5px; color:var(--muted); line-height:1.55;">
+              <li><strong>I<sub>GR</sub></strong>: Indeks Gamma Ray (fraksi, 0–1)</li>
+              <li><strong>GR<sub>log</sub></strong>: Nilai Gamma Ray terbaca pada kedalaman tertentu (API)</li>
+              <li><strong>GR<sub>min</sub> / GR<sub>max</sub></strong>: Batas GR batuan bersih &amp; serpih (<span id="symGrVals">15.8 / 104.1 API</span>)</li>
+              <li><strong>V<sub>sh</sub></strong>: Volume serpih/lempung terkoreksi (v/v)</li>
+            </ul>
+          </div>
+
+          <div class="formula-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <h4 style="margin:0;">B. Porositas Densitas &amp; Porositas Efektif</h4>
+              <button class="btn btn-secondary" style="padding:4px 9px; font-size:11.5px;" onclick="copyOmml('poro', this)">Salin OMML (Word)</button>
+            </div>
+            <div style="margin:10px 0; padding:10px; background:var(--panel); border-radius:6px; border:1px solid var(--border); overflow-x:auto; font-size:15px;">
+              <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                <mrow>
+                  <msub><mi>&#x03D5;</mi><mi>D</mi></msub>
+                  <mo>=</mo>
+                  <mfrac>
+                    <mrow><msub><mi>&#x03C1;</mi><mi>ma</mi></msub><mo>−</mo><msub><mi>&#x03C1;</mi><mi>b</mi></msub></mrow>
+                    <mrow><msub><mi>&#x03C1;</mi><mi>ma</mi></msub><mo>−</mo><msub><mi>&#x03C1;</mi><mi>fl</mi></msub></mrow>
+                  </mfrac>
+                  <mspace width="1.2em"/>
+                  <mo>;</mo>
+                  <mspace width="1.2em"/>
+                  <msub><mi>&#x03D5;</mi><mi>e</mi></msub>
+                  <mo>=</mo>
+                  <msub><mi>&#x03D5;</mi><mi>t</mi></msub>
+                  <mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>V</mi><mi>sh</mi></msub><mo>)</mo>
+                </mrow>
+              </math>
+            </div>
+            <ul style="margin:6px 0 0; padding-left:18px; font-size:12.5px; color:var(--muted); line-height:1.55;">
+              <li><strong>&#x03D5;<sub>D</sub>, &#x03D5;<sub>t</sub>, &#x03D5;<sub>e</sub></strong>: Porositas densitas, total, &amp; efektif (v/v)</li>
+              <li><strong>&#x03C1;<sub>b</sub></strong>: Bulk density (<code>RHOB</code>) dari data Excel (g/cm&#x00B3;)</li>
+              <li><strong>&#x03C1;<sub>ma</sub>, &#x03C1;<sub>fl</sub></strong>: Densitas matriks &amp; fluida (<span id="symRhoVals">2.65 / 1.0 g/cm&#x00B3;</span>)</li>
+            </ul>
+          </div>
+
+          <div class="formula-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <h4 style="margin:0;">C. Saturasi Air (Archie)</h4>
+              <button class="btn btn-secondary" style="padding:4px 9px; font-size:11.5px;" onclick="copyOmml('sw', this)">Salin OMML (Word)</button>
+            </div>
+            <div style="margin:10px 0; padding:10px; background:var(--panel); border-radius:6px; border:1px solid var(--border); overflow-x:auto; font-size:15px;">
+              <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                <mrow>
+                  <msub><mi>S</mi><mi>w</mi></msub>
+                  <mo>=</mo>
+                  <msup>
+                    <mrow>
+                      <mo>(</mo>
+                      <mfrac>
+                        <mrow><mi>a</mi><mo>&#x22C5;</mo><msub><mi>R</mi><mi>w</mi></msub></mrow>
+                        <mrow><msup><msub><mi>&#x03D5;</mi><mi>e</mi></msub><mi>m</mi></msup><mo>&#x22C5;</mo><msub><mi>R</mi><mi>t</mi></msub></mrow>
+                      </mfrac>
+                      <mo>)</mo>
+                    </mrow>
+                    <mfrac><mn>1</mn><mi>n</mi></mfrac>
+                  </msup>
+                </mrow>
+              </math>
+            </div>
+            <ul style="margin:6px 0 0; padding-left:18px; font-size:12.5px; color:var(--muted); line-height:1.55;">
+              <li><strong>S<sub>w</sub></strong>: Saturasi air formasi (v/v); hidrokarbon = 1 &#x2212; S<sub>w</sub></li>
+              <li><strong>R<sub>t</sub></strong>: True/Deep Resistivity dari log Excel (&#x03A9;&#x00B7;m)</li>
+              <li><strong>R<sub>w</sub></strong>: Resistivitas air formasi (<span id="symRwVal">0.02 &#x03A9;&#x00B7;m</span>)</li>
+              <li><strong>a, m, n</strong>: Faktor tortuositas, sementasi, &amp; saturasi (<span id="symAmnVals">1.0, 2.0, 2.0</span>)</li>
+            </ul>
+          </div>
+
+          <div class="formula-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <h4 style="margin:0;">D. Kriteria Zona Produktif (Net Pay)</h4>
+              <button class="btn btn-secondary" style="padding:4px 9px; font-size:11.5px;" onclick="copyOmml('pay', this)">Salin OMML (Word)</button>
+            </div>
+            <div style="margin:10px 0; padding:10px; background:var(--panel); border-radius:6px; border:1px solid var(--border); overflow-x:auto; font-size:15px;">
+              <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                <mrow>
+                  <mi>Pay</mi><mo>=</mo><mn>1</mn>
+                  <mspace width="0.6em"/><mtext>jika</mtext><mspace width="0.6em"/>
+                  <mo>(</mo><msub><mi>V</mi><mi>sh</mi></msub><mo>&#x2264;</mo><msub><mi>V</mi><mrow><mi>sh</mi><mo>,</mo><mi>cut</mi></mrow></msub><mo>)</mo>
+                  <mo>&#x2227;</mo>
+                  <mo>(</mo><msub><mi>&#x03D5;</mi><mi>e</mi></msub><mo>&#x2265;</mo><msub><mi>&#x03D5;</mi><mi>cut</mi></msub><mo>)</mo>
+                  <mo>&#x2227;</mo>
+                  <mo>(</mo><msub><mi>S</mi><mi>w</mi></msub><mo>&#x2264;</mo><msub><mi>S</mi><mrow><mi>w</mi><mo>,</mo><mi>cut</mi></mrow></msub><mo>)</mo>
+                </mrow>
+              </math>
+            </div>
+            <ul style="margin:6px 0 0; padding-left:18px; font-size:12.5px; color:var(--muted); line-height:1.55;">
+              <li><strong>V<sub>sh,cut</sub></strong>: Batas maksimum volume serpih (<span id="symCutVsh">0.40</span>)</li>
+              <li><strong>&#x03D5;<sub>cut</sub></strong>: Batas minimum porositas efektif (<span id="symCutPhi">0.10</span>)</li>
+              <li><strong>S<sub>w,cut</sub></strong>: Batas maksimum saturasi air (<span id="symCutSw">0.50</span>)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // THEME TOGGLE
+    const themeBtn = document.getElementById("themeToggle");
+    const savedTheme = localStorage.getItem("wl_theme") || "dark";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    themeBtn.textContent = savedTheme === "dark" ? "Mode Terang" : "Mode Gelap";
+    themeBtn.addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("wl_theme", next);
+      themeBtn.textContent = next === "dark" ? "Mode Terang" : "Mode Gelap";
+    });
+
+    // NAVIGATION
+    function goPage(name) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("page-" + name).classList.add("active");
+      const btn = document.querySelector(`.nav-btn[data-page="${name}"]`);
+      if (btn) btn.classList.add("active");
+      if (name === "generator" && ivState.data) drawInteractive();
+    }
+
+    // STATE
+    let mainState = { name: null, b64: null };
+    let coreState = { name: null, b64: null };
+    let lastPayload = null;
+    let ivState = { data: null, dMin: 0, dMax: 100, viewMin: 0, viewMax: 100, hoverY: null, dragging: false, dragStartY: 0, dragStartMin: 0, dragStartMax: 0 };
+
+    function fmtSize(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / 1048576).toFixed(2) + " MB";
+    }
+    function fileExtBadge(name) {
+      const ext = (name.split(".").pop() || "FILE").toUpperCase();
+      return ext.slice(0, 4);
+    }
+
+    function bindDrop(dropEl, inputEl, cardEl, iconEl, nameEl, metaEl, removeEl, stateObj, isMain) {
+      function showCard(file) {
+        iconEl.textContent = fileExtBadge(file.name);
+        nameEl.textContent = file.name;
+        metaEl.textContent = "✓ Terupload • " + fmtSize(file.size);
+        dropEl.style.display = "none";
+        cardEl.classList.add("active");
+      }
+      function clearCard() {
+        stateObj.name = null;
+        stateObj.b64 = null;
+        inputEl.value = "";
+        cardEl.classList.remove("active");
+        dropEl.style.display = "block";
+      }
+      dropEl.addEventListener("click", () => inputEl.click());
+      dropEl.addEventListener("dragover", e => { e.preventDefault(); dropEl.classList.add("drag"); });
+      dropEl.addEventListener("dragleave", () => dropEl.classList.remove("drag"));
+      dropEl.addEventListener("drop", e => {
+        e.preventDefault(); dropEl.classList.remove("drag");
+        if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+      });
+      inputEl.addEventListener("change", () => {
+        if (inputEl.files.length) handleFile(inputEl.files[0]);
+      });
+      removeEl.addEventListener("click", clearCard);
+
+      function handleFile(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          stateObj.name = file.name;
+          stateObj.b64 = reader.result;
+          showCard(file);
+          if (isMain) {
+            const stem = file.name.replace(/\.[^.]+$/, "");
+            document.getElementById("wellName").value = stem;
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    bindDrop(
+      document.getElementById("mainDrop"), document.getElementById("mainFile"),
+      document.getElementById("mainCard"), document.getElementById("mainIcon"),
+      document.getElementById("mainFileName"), document.getElementById("mainFileMeta"),
+      document.getElementById("mainRemove"), mainState, true
+    );
+    bindDrop(
+      document.getElementById("coreDrop"), document.getElementById("coreFile"),
+      document.getElementById("coreCard"), document.getElementById("coreIcon"),
+      document.getElementById("coreFileName"), document.getElementById("coreFileMeta"),
+      document.getElementById("coreRemove"), coreState, false
+    );
+
+    function parseZones(txt) {
+      const out = [];
+      for (const line of txt.split(/\r?\n/)) {
+        const parts = line.split(",").map(s => s.trim()).filter(Boolean);
+        if (parts.length >= 3) {
+          const t = parseFloat(parts[1]), b = parseFloat(parts[2]);
+          if (!isNaN(t) && !isNaN(b)) out.push([parts[0], t, b]);
+        }
+      }
+      return out;
+    }
+
+    function buildPayload(useSample) {
+      const dminVal = document.getElementById("depthMin").value;
+      const dmaxVal = document.getElementById("depthMax").value;
+      return {
+        well_name: document.getElementById("wellName").value,
+        layout: document.getElementById("layout").value,
+        depth_unit: document.getElementById("depthUnit").value,
+        depth_min: dminVal !== "" ? parseFloat(dminVal) : null,
+        depth_max: dmaxVal !== "" ? parseFloat(dmaxVal) : null,
+        zones: parseZones(document.getElementById("zonesText").value),
+        filename: mainState.name,
+        content_base64: mainState.b64,
+        core_filename: coreState.name,
+        core_base64: coreState.b64,
+        use_sample: useSample,
+        dpi: 200,
+      };
+    }
+
+    function switchViewMode(mode) {
+      const isPng = mode === "png";
+      document.getElementById("tabPngBtn").classList.toggle("active", isPng);
+      document.getElementById("tabIvBtn").classList.toggle("active", !isPng);
+      document.getElementById("imgWrap").style.display = isPng ? "flex" : "none";
+      document.getElementById("interactiveWrap").classList.toggle("active", !isPng);
+      if (!isPng) drawInteractive();
+    }
+
+    async function runGenerate(useSample) {
+      const errBox = document.getElementById("errorBox");
+      const statusText = document.getElementById("statusText");
+      const genBtn = document.getElementById("genBtn");
+      const sampleBtn = document.getElementById("sampleBtn");
+      errBox.style.display = "none";
+      genBtn.disabled = true; sampleBtn.disabled = true;
+      statusText.textContent = "Sedang memproses data dan merender grafik...";
+
+      try {
+        const payload = buildPayload(useSample);
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Gagal membuat grafik.");
+
+        lastPayload = payload;
+        const src = "data:image/png;base64," + data.image_base64;
+        document.getElementById("imgWrap").innerHTML = `<img src="${src}" alt="Well Log Composite" />`;
+        const dl = document.getElementById("downloadLink");
+        dl.href = src;
+        dl.download = (payload.well_name || "well_log").replace(/[^a-z0-9_-]/gi, "_") + ".png";
+        dl.style.display = "inline-flex";
+        document.getElementById("exportPdfBtn").style.display = "inline-block";
+        document.getElementById("exportXlsxBtn").style.display = "inline-block";
+        document.getElementById("clearBtn").style.display = "inline-block";
+        document.getElementById("viewModeTabs").style.display = "flex";
+
+        const s = data.summary;
+        statusText.textContent = `Titik log: ${s.rows} | Kedalaman: ${s.depth_min}–${s.depth_max} | Core: ${s.core_rows} sampel | Kurva: ${s.curves.join(", ")}`;
+
+        if (data.analysis) {
+          populateAnalysis(data.analysis);
+          populateInterpretation(data, payload);
+          initInteractive(data.analysis.interactive);
+        }
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = "block";
+        statusText.textContent = "Terjadi kesalahan.";
+      } finally {
+        genBtn.disabled = false; sampleBtn.disabled = false;
+      }
+    }
+
+    document.getElementById("genBtn").addEventListener("click", () => runGenerate(false));
+    document.getElementById("sampleBtn").addEventListener("click", () => runGenerate(true));
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      document.getElementById("imgWrap").innerHTML = `<div class="placeholder">Gambar telah dihapus. Klik <strong>Generate Grafik PNG</strong> untuk membuat ulang.</div>`;
+      document.getElementById("downloadLink").style.display = "none";
+      document.getElementById("exportPdfBtn").style.display = "none";
+      document.getElementById("exportXlsxBtn").style.display = "none";
+      document.getElementById("clearBtn").style.display = "none";
+      document.getElementById("viewModeTabs").style.display = "none";
+      document.getElementById("interactiveWrap").classList.remove("active");
+      document.getElementById("imgWrap").style.display = "flex";
+      document.getElementById("statusText").textContent = "Gambar dihilangkan.";
+    });
+
+    async function downloadBinary(endpoint, fallbackName) {
+      if (!lastPayload) return;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(lastPayload),
+      });
+      if (!res.ok) { alert("Gagal mengunduh file."); return; }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fallbackName;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("exportPdfBtn").addEventListener("click", () => downloadBinary("/api/export/pdf", "laporan_well_log.pdf"));
+    document.getElementById("exportXlsxBtn").addEventListener("click", () => downloadBinary("/api/export/excel", "hasil_petrofisika.xlsx"));
+    document.getElementById("analysisPdfBtn").addEventListener("click", () => downloadBinary("/api/export/pdf", "laporan_well_log.pdf"));
+    document.getElementById("analysisXlsxBtn").addEventListener("click", () => downloadBinary("/api/export/excel", "hasil_petrofisika.xlsx"));
+
+    // POPULATE ANALYSIS TAB
+    function populateAnalysis(an) {
+      const ov = an.overview;
+      document.getElementById("analysisSubtitle").textContent = `${ov.rows} sampel pada kedalaman ${ov.depth_min} – ${ov.depth_max}`;
+      document.getElementById("analysisPdfBtn").disabled = false;
+      document.getElementById("analysisXlsxBtn").disabled = false;
+
+      const kpis = [
+        ["Rentang Kedalaman", `${ov.depth_min}–${ov.depth_max}`],
+        ["Gross / Net Pay", `${ov.gross} / ${ov.net_pay} (${ov.ng_ratio}%)`],
+        ["Rata-rata Vshale", ov.avg_vsh !== null ? ov.avg_vsh : "-"],
+        ["Rata-rata PHIE", ov.avg_phie !== null ? ov.avg_phie : "-"],
+        ["Rata-rata Sw", ov.avg_sw !== null ? ov.avg_sw : "-"],
+        ["Litologi Dominan", ov.dominant_lith || "-"],
+      ];
+      document.getElementById("kpiGrid").innerHTML = kpis.map(([k, v]) => `<div class="kpi-card"><span>${k}</span><strong>${v}</strong></div>`).join("");
+
+      const zBody = document.querySelector("#zoneTable tbody");
+      zBody.innerHTML = an.zone_table.map(z => `
+        <tr>
+          <td><strong>${z.name}</strong></td>
+          <td>${z.top}</td><td>${z.bottom}</td><td>${z.gross}</td><td>${z.net_pay}</td><td>${z.ng_ratio}%</td>
+          <td>${z.avg_gr ?? "-"}</td><td>${z.avg_vsh ?? "-"}</td><td>${z.avg_phie ?? "-"}</td><td>${z.avg_sw ?? "-"}</td>
+        </tr>
+      `).join("");
+
+      const lBody = document.querySelector("#lithTable tbody");
+      if (an.lith_table && an.lith_table.length) {
+        lBody.innerHTML = an.lith_table.map(l => `<tr><td><strong>${l.lithology}</strong></td><td>${l.count}</td><td>${l.pct}%</td></tr>`).join("");
+      } else {
+        lBody.innerHTML = `<tr><td colspan="3" style="color:var(--muted);">Data litologi tidak tersedia.</td></tr>`;
+      }
+    }
+
+    // POPULATE INTERPRETASI & PEMBAHASAN (70% PARAGRAF + 30% POIN + GAMBAR + OMML)
+    function populateInterpretation(data, payload) {
+      const an = data.analysis;
+      const ov = an.overview;
+      const p = an.params_used || {};
+      const srcName = payload.use_sample ? "Perhitungan_Well_Log.xlsx (Data Bawaan)" : (payload.filename || "File Excel");
+      const unit = payload.depth_unit || "m";
+
+      document.getElementById("interpSubtitle").textContent = `Sumber data: ${srcName} | Sumur: ${payload.well_name} | Kedalaman: ${ov.depth_min}–${ov.depth_max} ${unit}`;
+
+      // 1. Gambar Well-Log Display + Penjelasan Visual
+      const srcImg = "data:image/png;base64," + data.image_base64;
+      document.getElementById("interpImgWrap").innerHTML = `<img src="${srcImg}" alt="Well-Log Display ${payload.well_name}" />`;
+
+      const crossText = ov.crossover_pct !== null
+        ? `Pada track Neutron–Density, arsiran <strong>kuning</strong> (crossover <code>RHOB &lt; NPHI</code>) terdeteksi pada sekitar <strong>${ov.crossover_pct}%</strong> interval sebagai indikasi zona batupasir berpori atau kandungan gas, sedangkan arsiran <strong>biru muda</strong> (<code>NPHI &lt; RHOB</code>) menandakan zona serpih atau batuan yang lebih rapat.`
+        : `Kurva Neutron–Density menampilkan variasi porositas terhadap litologi sepanjang kedalaman.`;
+
+      document.getElementById("interpVisualExplain").innerHTML = `
+        <p style="margin:0 0 8px;">
+          Gambar di atas merupakan hasil render <strong>Well-Log Display</strong> (mode <code>${payload.layout}</code>) dari data <strong>${srcName}</strong> pada rentang kedalaman <strong>${ov.depth_min}–${ov.depth_max} ${unit}</strong> (${ov.rows} sampel pengukuran). Secara visual dari kiri ke kanan, track <em>Gamma Ray / SP / Caliper</em> membedakan lapisan batuan bersih (nilai GR rendah ke kiri, minimum <strong>${ov.min_gr ?? "-"} API</strong>) terhadap lapisan lempung/serpih (GR tinggi ke kanan, maksimum <strong>${ov.max_gr ?? "-"} API</strong>), sementara track <em>Resistivity</em> memperlihatkan respons tahanan jenis batuan hingga <strong>${ov.max_rt ?? "-"} &#x03A9;&#x00B7;m</strong> yang menjadi indikator keberadaan fluida hidrokarbon versus air formasi.
+        </p>
+        <p style="margin:0;">
+          ${crossText} Di bagian paling kanan, kolom <strong>Lithology</strong> memetakan sebaran batuan dengan litologi dominan <strong>${ov.dominant_lith}</strong>, sehingga hubungan antara respons kurva log pada gambar dan angka perhitungan di Excel dapat diverifikasi secara langsung pada kedalaman yang sama.
+        </p>
+      `;
+
+      // 2. Pembahasan 70% Paragraf + 30% Poin
+      const zt = an.zone_table || [];
+      const bestZone = zt.reduce((best, cur) => (!best || cur.net_pay > best.net_pay ? cur : best), null);
+      const lithSummary = (an.lith_table || []).slice(0, 4).map(l => `${l.lithology} (${l.pct}%)`).join(", ");
+
+      const p1 = `Berdasarkan hasil evaluasi petrofisika terhadap <strong>${ov.rows} titik data</strong> pada sumur <strong>${payload.well_name}</strong> di interval <strong>${ov.depth_min}–${ov.depth_max} ${unit}</strong> (ketebalan kotor/<em>gross thickness</em> sebesar <strong>${ov.gross} ${unit}</strong>), karakteristik formasi menunjukkan variasi litologi yang didominasi oleh <strong>${ov.dominant_lith}</strong>${lithSummary ? ` dengan komposisi keseluruhan meliputi ${lithSummary}` : ""}. Secara rata-rata, kurva Gamma Ray berada pada <strong>${ov.avg_gr ?? "-"} API</strong> yang menghasilkan volume serpih (<em>V<sub>sh</sub></em>) rata-rata sebesar <strong>${ov.avg_vsh ?? "-"}</strong>. Nilai volume serpih ini mencerminkan proporsi matriks lempung yang memengaruhi kualitas ruang pori batuan secara keseluruhan.`;
+
+      const p2 = `Dari sisi kapasitas penyimpanan dan saturasi fluida, perhitungan porositas efektif (<em>&#x03D5;<sub>e</sub></em>) dari kombinasi kurva densitas (minimum <strong>${ov.min_rhob ?? "-"} g/cm&#x00B3;</strong>) dan neutron menghasilkan rata-rata <strong>${ov.avg_phie ?? "-"}</strong> dengan nilai puncak mencapai <strong>${ov.max_phie ?? "-"}</strong>. Sementara itu, evaluasi saturasi air (<em>S<sub>w</sub></em>) menghasilkan rata-rata <strong>${ov.avg_sw ?? "-"}</strong> dan nilai minimum <strong>${ov.min_sw ?? "-"}</strong> pada zona paling resistif. Ketika parameter tersebut disaring menggunakan batas pancung petrofisika (<em>cutoffs</em>), diperoleh total ketebalan zona produktif (<em>Net Pay</em>) sebesar <strong>${ov.net_pay} ${unit}</strong> atau rasio <em>Net-to-Gross</em> sebesar <strong>${ov.ng_ratio}%</strong>.${bestZone ? ` Zona dengan kontribusi reservoir terbaik tercatat pada <strong>${bestZone.name}</strong> (${bestZone.top}–${bestZone.bottom} ${unit}) dengan Net Pay <strong>${bestZone.net_pay} ${unit}</strong> (N/G ${bestZone.ng_ratio}%).` : ""}`;
+
+      const bulletPoints = [
+        `<strong>Interval &amp; Net-to-Gross:</strong> Kedalaman ${ov.depth_min}–${ov.depth_max} ${unit}, Gross ${ov.gross} ${unit}, Net Pay <strong>${ov.net_pay} ${unit}</strong> (${ov.ng_ratio}%).`,
+        `<strong>Kualitas Reservoir Rata-rata:</strong> V<sub>sh</sub> = ${ov.avg_vsh ?? "-"}, &#x03D5;<sub>e</sub> = ${ov.avg_phie ?? "-"}, S<sub>w</sub> = ${ov.avg_sw ?? "-"}.`,
+        ...zt.slice(0, 4).map(z => `<strong>${z.name} (${z.top}–${z.bottom} ${unit}):</strong> Net Pay ${z.net_pay} ${unit} (${z.ng_ratio}%), Avg PHIE ${z.avg_phie ?? "-"}, Avg Sw ${z.avg_sw ?? "-"}.`),
+      ];
+
+      document.getElementById("interpNarrative").innerHTML = `
+        <p style="margin:0 0 12px;">${p1}</p>
+        <p style="margin:0 0 14px;">${p2}</p>
+        <div style="background:var(--input-bg); border:1px solid var(--border); border-radius:8px; padding:12px 16px;">
+          <strong style="font-size:13px; color:var(--accent); display:block; margin-bottom:6px;">Poin-Poin Temuan Utama (Ringkasan Data Excel):</strong>
+          <ul style="margin:0; padding-left:18px; line-height:1.65; font-size:13.5px;">
+            ${bulletPoints.map(b => `<li>${b}</li>`).join("")}
+          </ul>
+        </div>
+      `;
+
+      // 3. Update nilai parameter pada penjelasan simbol persamaan OMML
+      document.getElementById("symGrVals").textContent = `${p.gr_bersih ?? 15.8} / ${p.gr_serpih ?? 104.1} API`;
+      document.getElementById("symRhoVals").textContent = `${p.rho_ma ?? 2.65} / ${p.rho_fl ?? 1.0} g/cm³`;
+      document.getElementById("symRwVal").textContent = `${p.rw ?? 0.02} Ω·m`;
+      document.getElementById("symAmnVals").textContent = `${p.a ?? 1.0}, ${p.m ?? 2.0}, ${p.n ?? 2.0}`;
+      document.getElementById("symCutVsh").textContent = `${p.cut_vsh ?? 0.4}`;
+      document.getElementById("symCutPhi").textContent = `${p.cut_phi ?? 0.1}`;
+      document.getElementById("symCutSw").textContent = `${p.cut_sw ?? 0.5}`;
+    }
+
+    // COPY OMML (OFFICE MATH MARKUP LANGUAGE) UNTUK MICROSOFT WORD
+    const OMML_SNIPPETS = {
+      igr: `<m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><m:oMath><m:sSub><m:e><m:r><m:t>I</m:t></m:r></m:e><m:sub><m:r><m:t>GR</m:t></m:r></m:sub></m:sSub><m:r><m:t>=</m:t></m:r><m:f><m:num><m:sSub><m:e><m:r><m:t>GR</m:t></m:r></m:e><m:sub><m:r><m:t>log</m:t></m:r></m:sub></m:sSub><m:r><m:t>-</m:t></m:r><m:sSub><m:e><m:r><m:t>GR</m:t></m:r></m:e><m:sub><m:r><m:t>min</m:t></m:r></m:sub></m:sSub></m:num><m:den><m:sSub><m:e><m:r><m:t>GR</m:t></m:r></m:e><m:sub><m:r><m:t>max</m:t></m:r></m:sub></m:sSub><m:r><m:t>-</m:t></m:r><m:sSub><m:e><m:r><m:t>GR</m:t></m:r></m:e><m:sub><m:r><m:t>min</m:t></m:r></m:sub></m:sSub></m:den></m:f></m:oMath></m:oMathPara>`,
+      poro: `<m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><m:oMath><m:sSub><m:e><m:r><m:t>ϕ</m:t></m:r></m:e><m:sub><m:r><m:t>D</m:t></m:r></m:sub></m:sSub><m:r><m:t>=</m:t></m:r><m:f><m:num><m:sSub><m:e><m:r><m:t>ρ</m:t></m:r></m:e><m:sub><m:r><m:t>ma</m:t></m:r></m:sub></m:sSub><m:r><m:t>-</m:t></m:r><m:sSub><m:e><m:r><m:t>ρ</m:t></m:r></m:e><m:sub><m:r><m:t>b</m:t></m:r></m:sub></m:sSub></m:num><m:den><m:sSub><m:e><m:r><m:t>ρ</m:t></m:r></m:e><m:sub><m:r><m:t>ma</m:t></m:r></m:sub></m:sSub><m:r><m:t>-</m:t></m:r><m:sSub><m:e><m:r><m:t>ρ</m:t></m:r></m:e><m:sub><m:r><m:t>fl</m:t></m:r></m:sub></m:sSub></m:den></m:f></m:oMath></m:oMathPara>`,
+      sw: `<m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><m:oMath><m:sSub><m:e><m:r><m:t>S</m:t></m:r></m:e><m:sub><m:r><m:t>w</m:t></m:r></m:sub></m:sSub><m:r><m:t>=</m:t></m:r><m:sSup><m:e><m:d><m:e><m:f><m:num><m:r><m:t>a·Rw</m:t></m:r></m:num><m:den><m:sSup><m:e><m:r><m:t>ϕe</m:t></m:r></m:e><m:sup><m:r><m:t>m</m:t></m:r></m:sup></m:sSup><m:r><m:t>·Rt</m:t></m:r></m:den></m:f></m:e></m:d></m:e><m:sup><m:r><m:t>1/n</m:t></m:r></m:sup></m:sSup></m:oMath></m:oMathPara>`,
+      pay: `<m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><m:oMath><m:r><m:t>Pay=1 jika (Vsh≤Vsh,cut) ∧ (ϕe≥ϕcut) ∧ (Sw≤Sw,cut)</m:t></m:r></m:oMath></m:oMathPara>`
+    };
+    function copyOmml(key, btn) {
+      const xml = OMML_SNIPPETS[key] || "";
+      navigator.clipboard.writeText(xml).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "✓ OMML Tersalin";
+        setTimeout(() => { btn.textContent = old; }, 1600);
+      });
+    }
+
+    // INTERACTIVE VIEWER
+    function initInteractive(idata) {
+      if (!idata || !idata.DEPTH || !idata.DEPTH.length) return;
+      ivState.data = idata;
+      ivState.dMin = idata.DEPTH[0];
+      ivState.dMax = idata.DEPTH[idata.DEPTH.length - 1];
+      ivState.viewMin = ivState.dMin;
+      ivState.viewMax = ivState.dMax;
+      if (document.getElementById("interactiveWrap").classList.contains("active")) drawInteractive();
+    }
+
+    function resetIvZoom() {
+      ivState.viewMin = ivState.dMin;
+      ivState.viewMax = ivState.dMax;
+      drawInteractive();
+    }
+
+    function drawInteractive() {
+      const canvas = document.getElementById("ivCanvas");
+      if (!ivState.data) return;
+      const rect = canvas.getBoundingClientRect();
+      const W = Math.max(600, Math.floor(rect.width || 800));
+      const H = 540;
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+
+      const tracks = [
+        { key: "GR", label: "GR (API)", min: 0, max: 200, color: "#dc2626" },
+        { key: "RT", label: "RT (log)", min: 0.2, max: 2000, log: true, color: "#16a34a" },
+        { key: "RHOB", label: "RHOB", min: 1.65, max: 2.9, color: "#ea580c" },
+        { key: "NPHI", label: "NPHI", min: 0.6, max: -0.15, color: "#2563eb" },
+        { key: "VSH", label: "Vshale", min: 0, max: 1, color: "#854d0e" },
+        { key: "PHIE", label: "PHIE", min: 0.4, max: 0, color: "#db2777" },
+        { key: "SW", label: "Sw", min: 1, max: 0, color: "#0284c7" },
+      ].filter(t => ivState.data[t.key] && ivState.data[t.key].some(v => v !== null));
+
+      const depthW = 68;
+      const topPad = 36;
+      const botPad = 14;
+      const plotH = H - topPad - botPad;
+      const tW = Math.max(70, (W - depthW - 12) / Math.max(tracks.length, 1));
+      const dSpan = Math.max(ivState.viewMax - ivState.viewMin, 1e-6);
+
+      // Depth axis
+      ctx.strokeStyle = "#cbd5e1"; ctx.fillStyle = "#0f172a"; ctx.font = "11px sans-serif";
+      ctx.fillText("DEPTH", 10, 22);
+      for (let i = 0; i <= 10; i++) {
+        const y = topPad + (i / 10) * plotH;
+        const dVal = ivState.viewMin + (i / 10) * dSpan;
+        ctx.beginPath(); ctx.moveTo(depthW, y); ctx.lineTo(W - 8, y); ctx.stroke();
+        ctx.fillText(dVal.toFixed(1), 6, y + 4);
+      }
+
+      const depths = ivState.data.DEPTH;
+      tracks.forEach((tr, ti) => {
+        const x0 = depthW + ti * tW;
+        ctx.strokeStyle = "#94a3b8";
+        ctx.strokeRect(x0, topPad, tW, plotH);
+        ctx.fillStyle = tr.color;
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText(tr.label, x0 + 6, 22);
+
+        const arr = ivState.data[tr.key];
+        ctx.strokeStyle = tr.color;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i < depths.length; i++) {
+          const d = depths[i], v = arr[i];
+          if (d < ivState.viewMin || d > ivState.viewMax || v === null) { started = false; continue; }
+          const y = topPad + ((d - ivState.viewMin) / dSpan) * plotH;
+          let frac;
+          if (tr.log) {
+            const vc = Math.min(tr.max, Math.max(tr.min, v));
+            frac = (Math.log10(vc) - Math.log10(tr.min)) / (Math.log10(tr.max) - Math.log10(tr.min));
+          } else {
+            frac = (v - tr.min) / (tr.max - tr.min);
+          }
+          const x = x0 + Math.min(1, Math.max(0, frac)) * tW;
+          if (!started) { ctx.moveTo(x, y); started = true; } else { ctx.lineTo(x, y); }
+        }
+        ctx.stroke();
+      });
+
+      // Crosshair hover
+      if (ivState.hoverY !== null && ivState.hoverY >= topPad && ivState.hoverY <= topPad + plotH) {
+        const hd = ivState.viewMin + ((ivState.hoverY - topPad) / plotH) * dSpan;
+        ctx.strokeStyle = "#0f172a"; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(depthW, ivState.hoverY); ctx.lineTo(W - 8, ivState.hoverY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Find nearest index
+        let bestI = 0, bestDiff = Infinity;
+        for (let i = 0; i < depths.length; i++) {
+          const diff = Math.abs(depths[i] - hd);
+          if (diff < bestDiff) { bestDiff = diff; bestI = i; }
+        }
+        const parts = [`Depth: ${depths[bestI]}`];
+        tracks.forEach(tr => {
+          const val = ivState.data[tr.key][bestI];
+          if (val !== null) parts.push(`${tr.key}: ${val}`);
+        });
+        if (ivState.data.LITHOLOGY && ivState.data.LITHOLOGY[bestI]) parts.push(`Lith: ${ivState.data.LITHOLOGY[bestI]}`);
+        document.getElementById("ivInfo").textContent = parts.join("  |  ");
+      }
+    }
+
+    const ivCanvas = document.getElementById("ivCanvas");
+    ivCanvas.addEventListener("wheel", e => {
+      if (!ivState.data) return;
+      e.preventDefault();
+      const span = ivState.viewMax - ivState.viewMin;
+      const factor = e.deltaY < 0 ? 0.78 : 1.25;
+      const center = (ivState.viewMin + ivState.viewMax) / 2;
+      let newSpan = Math.min(ivState.dMax - ivState.dMin, Math.max(5, span * factor));
+      ivState.viewMin = Math.max(ivState.dMin, center - newSpan / 2);
+      ivState.viewMax = Math.min(ivState.dMax, ivState.viewMin + newSpan);
+      drawInteractive();
+    });
+    ivCanvas.addEventListener("mousedown", e => {
+      ivState.dragging = true;
+      ivState.dragStartY = e.offsetY;
+      ivState.dragStartMin = ivState.viewMin;
+      ivState.dragStartMax = ivState.viewMax;
+    });
+    window.addEventListener("mouseup", () => { ivState.dragging = false; });
+    ivCanvas.addEventListener("mousemove", e => {
+      ivState.hoverY = e.offsetY;
+      if (ivState.dragging && ivState.data) {
+        const dy = e.offsetY - ivState.dragStartY;
+        const span = ivState.dragStartMax - ivState.dragStartMin;
+        const shift = -(dy / 490) * span;
+        let nMin = ivState.dragStartMin + shift;
+        let nMax = ivState.dragStartMax + shift;
+        if (nMin < ivState.dMin) { nMin = ivState.dMin; nMax = nMin + span; }
+        if (nMax > ivState.dMax) { nMax = ivState.dMax; nMin = nMax - span; }
+        ivState.viewMin = nMin; ivState.viewMax = nMax;
+      }
+      drawInteractive();
+    });
+
+    // MULTI-WELL CORRELATION
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("corrBtn").addEventListener("click", async () => {
+      const errEl = document.getElementById("corrError");
+      const statusEl = document.getElementById("corrStatus");
+      errEl.style.display = "none";
+      const wells = [];
+      for (const idx of [1, 2, 3]) {
+        const fInput = document.getElementById("corrFile" + idx);
+        const nameVal = document.getElementById("corrName" + idx).value;
+        if (fInput.files.length) {
+          const b64 = await readFileAsBase64(fInput.files[0]);
+          wells.push({ name: nameVal || fInput.files[0].name, filename: fInput.files[0].name, content_base64: b64 });
+        }
+      }
+      if (wells.length < 2) {
+        errEl.textContent = "Pilih minimal 2 file sumur terlebih dahulu.";
+        errEl.style.display = "block";
+        return;
+      }
+      statusEl.textContent = "Sedang membuat grafik korelasi...";
+      try {
+        const res = await fetch("/api/correlate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ wells, curve: document.getElementById("corrCurve").value, depth_unit: "m" }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Gagal membuat korelasi.");
+        const src = "data:image/png;base64," + data.image_base64;
+        document.getElementById("corrImgWrap").innerHTML = `<img src="${src}" alt="Korelasi Sumur" />`;
+        const dl = document.getElementById("corrDownload");
+        dl.href = src;
+        dl.style.display = "inline-flex";
+        statusEl.textContent = `Korelasi ${wells.length} sumur selesai.`;
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.style.display = "block";
+        statusEl.textContent = "Terjadi kesalahan.";
+      }
+    });
+
+    // AUTUMN WINDY + FALLING LEAVES BACKGROUND
+    (function initAutumnBg() {
+      const c = document.getElementById("autumnBg");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      let W = 0, H = 0;
+      function resize() {
+        W = c.width = window.innerWidth;
+        H = c.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      const leafColors = ["#f59e0b", "#ea580c", "#dc2626", "#eab308", "#d97706", "#b45309"];
+      const leaves = Array.from({ length: 34 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        size: 7 + Math.random() * 10,
+        vx: 0.9 + Math.random() * 1.4,
+        vy: 0.7 + Math.random() * 1.1,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.035,
+        swayPhase: Math.random() * Math.PI * 2,
+        swaySpeed: 0.015 + Math.random() * 0.02,
+        color: leafColors[Math.floor(Math.random() * leafColors.length)],
+        alpha: 0.32 + Math.random() * 0.38,
+      }));
+
+      const gusts = Array.from({ length: 12 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        len: 90 + Math.random() * 160,
+        speed: 2.2 + Math.random() * 2.5,
+        amp: 6 + Math.random() * 10,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.07 + Math.random() * 0.08,
+      }));
+
+      // Rain & Thunder state (untuk Mode Gelap)
+      const raindrops = Array.from({ length: 140 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        len: 14 + Math.random() * 20,
+        vx: -2.2 - Math.random() * 1.2,
+        vy: 11 + Math.random() * 7,
+        alpha: 0.18 + Math.random() * 0.30,
+      }));
+      let flashAlpha = 0;
+      let nextThunder = 140 + Math.random() * 220;
+      let boltPoints = [];
+
+      function buildBolt() {
+        const pts = [];
+        let bx = W * (0.15 + Math.random() * 0.7);
+        let by = 0;
+        pts.push([bx, by]);
+        const steps = 8 + Math.floor(Math.random() * 6);
+        for (let i = 0; i < steps; i++) {
+          bx += (Math.random() - 0.5) * 70;
+          by += (H * 0.55) / steps;
+          pts.push([bx, by]);
+        }
+        return pts;
+      }
+
+      function drawLeaf(l) {
+        ctx.save();
+        ctx.translate(l.x, l.y);
+        ctx.rotate(l.angle);
+        ctx.globalAlpha = l.alpha;
+        ctx.fillStyle = l.color;
+        ctx.beginPath();
+        const s = l.size;
+        ctx.moveTo(0, -s);
+        ctx.quadraticCurveTo(s * 0.95, -s * 0.2, 0, s);
+        ctx.quadraticCurveTo(-s * 0.95, -s * 0.2, 0, -s);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(120, 53, 15, 0.45)";
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 0.75);
+        ctx.lineTo(0, s * 0.95);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      let t = 0;
+      function tick() {
+        t += 0.016;
+        ctx.clearRect(0, 0, W, H);
+        const isLight = document.documentElement.getAttribute("data-theme") === "light";
+
+        if (!isLight) {
+          // MODE GELAP: RAINY & THUNDER
+          nextThunder -= 1;
+          if (nextThunder <= 0) {
+            flashAlpha = 0.32;
+            boltPoints = buildBolt();
+            nextThunder = 160 + Math.random() * 260;
+          }
+          if (flashAlpha > 0.005) {
+            ctx.fillStyle = `rgba(186, 230, 253, ${flashAlpha * 0.35})`;
+            ctx.fillRect(0, 0, W, H);
+            if (boltPoints.length > 1) {
+              ctx.save();
+              ctx.strokeStyle = `rgba(224, 242, 254, ${Math.min(1, flashAlpha * 2.8)})`;
+              ctx.lineWidth = 2.2;
+              ctx.shadowColor = "#38bdf8";
+              ctx.shadowBlur = 14;
+              ctx.beginPath();
+              boltPoints.forEach(([px, py], idx) => {
+                if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+              });
+              ctx.stroke();
+              ctx.restore();
+            }
+            flashAlpha *= 0.86;
+          }
+
+          ctx.lineWidth = 1.1;
+          for (const r of raindrops) {
+            r.x += r.vx;
+            r.y += r.vy;
+            if (r.y > H + 20 || r.x < -20) {
+              r.x = Math.random() * (W + 120);
+              r.y = -20;
+            }
+            ctx.strokeStyle = `rgba(148, 197, 255, ${r.alpha})`;
+            ctx.beginPath();
+            ctx.moveTo(r.x, r.y);
+            ctx.lineTo(r.x + r.vx * 1.3, r.y + r.len);
+            ctx.stroke();
+          }
+        } else {
+          // MODE TERANG: WINDY AUTUMN & FALLING LEAVES
+          const windWave = Math.sin(t * 0.7) * 0.6 + 0.8;
+          for (const g of gusts) {
+            g.x += g.speed * (0.8 + windWave * 0.5);
+            if (g.x - g.len > W) {
+              g.x = -g.len;
+              g.y = Math.random() * H;
+            }
+            ctx.save();
+            ctx.strokeStyle = `rgba(180, 83, 9, ${g.alpha * 1.3})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            for (let dx = 0; dx <= g.len; dx += 12) {
+              const px = g.x + dx;
+              const py = g.y + Math.sin(g.phase + dx * 0.03 + t * 2) * g.amp;
+              if (dx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          for (const l of leaves) {
+            l.swayPhase += l.swaySpeed;
+            l.x += l.vx * (0.7 + windWave * 0.6) + Math.sin(l.swayPhase) * 0.6;
+            l.y += l.vy + Math.cos(l.swayPhase * 0.8) * 0.25;
+            l.angle += l.spin + windWave * 0.008;
+            if (l.y > H + 24 || l.x > W + 24) {
+              if (Math.random() < 0.65) {
+                l.x = Math.random() * W;
+                l.y = -20;
+              } else {
+                l.x = -20;
+                l.y = Math.random() * H * 0.8;
+              }
+            }
+            drawLeaf(l);
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+
+    // PWA SERVICE WORKER & INSTALL PROMPT + LAN URL FOR MOBILE
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installAppBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.style.display = "inline-flex";
+    });
+    if (installBtn) {
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.style.display = "none";
+      });
+    }
+    fetch("/api/network-info").then(r => r.json()).then(d => {
+      const el = document.getElementById("mobileAccessNote");
+      if (el && d.lan_url) {
+        el.innerHTML = `Buka di HP (Wi-Fi yang sama): <code>${d.lan_url}</code> lalu pilih <strong>Install App / Tambah ke Layar Utama</strong>.`;
+      }
+    }).catch(() => {});
+  </script>
+</body>
+</html>
