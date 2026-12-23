@@ -1,0 +1,10 @@
+fastapi>=0.110.0
+uvicorn>=0.27.0
+pydantic>=2.0.0
+pandas>=2.1.0
+numpy>=1.26.0
+matplotlib>=3.8.0
+openpyxl>=3.1.0
+xlrd>=2.0.1
+lasio>=0.32
+pillow>=10.0.0

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+3_grafik/output_web.png
+*.log
+.DS_Store
